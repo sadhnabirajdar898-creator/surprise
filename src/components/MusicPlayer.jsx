@@ -3,21 +3,24 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Disc3, ExternalLink, LoaderCircle, Pause, Play } from "lucide-react";
 import { MESSAGES } from "../data/messages";
-import { MUSIC_START_SECONDS, useMusicPlayback } from "../music/useMusicPlayback";
+import { useMusicPlayback } from "../music/useMusicPlayback";
 import { useSpotifyEmbed } from "../music/useSpotifyEmbed";
 
 const SPOTIFY_TRACK_URL = MESSAGES.music.spotifyUrl;
 const SPOTIFY_TRACK_ID =
   SPOTIFY_TRACK_URL.split("/track/")[1]?.split(/[?/]/)[0] || "";
 const SPOTIFY_TRACK_URI = `spotify:track:${SPOTIFY_TRACK_ID}`;
-const SPOTIFY_EMBED_URL = `https://open.spotify.com/embed/track/${SPOTIFY_TRACK_ID}?t=${MUSIC_START_SECONDS}`;
+// Fallback embed for when the iFrame API cannot load. Intentionally has no
+// `t` parameter, so short anonymous previews start from the beginning.
+const SPOTIFY_EMBED_URL = `https://open.spotify.com/embed/track/${SPOTIFY_TRACK_ID}`;
 const SOURCE_ID = "music";
 
 /**
  * Music player powered by the official Spotify iFrame API using the existing
- * Spotify track details. Playback always begins at 00:39 and is coordinated
- * with the surprise player so only one track plays at a time; a floating mini
- * player keeps the music within reach while browsing.
+ * Spotify track details. Fresh playback begins at 05:20 (or at 00:00 for
+ * Spotify's short anonymous preview) and is coordinated with the surprise
+ * player so only one track plays at a time; a floating mini player keeps the
+ * music within reach while browsing.
  */
 export default function MusicPlayer({ autoStart = false }) {
   const {
@@ -30,6 +33,7 @@ export default function MusicPlayer({ autoStart = false }) {
   } = useMusicPlayback();
   const unregisterRef = useRef(null);
   const pendingPlayRef = useRef(false);
+  const autoStartedRef = useRef(false);
 
   const handleReady = useCallback(
     (controller) => {
@@ -37,9 +41,10 @@ export default function MusicPlayer({ autoStart = false }) {
       unregisterRef.current = registerSource(SOURCE_ID, controller);
 
       // If play was pressed while the player was still loading, start as soon
-      // as it is ready (from 00:39).
+      // as it is ready (from 05:20 / preview start).
       if (pendingPlayRef.current) {
         pendingPlayRef.current = false;
+        autoStartedRef.current = true;
         play(SOURCE_ID);
       }
     },
@@ -58,7 +63,6 @@ export default function MusicPlayer({ autoStart = false }) {
 
   const { containerRef, status } = useSpotifyEmbed({
     uri: SPOTIFY_TRACK_URI,
-    startAt: MUSIC_START_SECONDS,
     width: "100%",
     height: 232,
     onReady: handleReady,
@@ -70,12 +74,13 @@ export default function MusicPlayer({ autoStart = false }) {
   const apiReady = status === "ready";
 
   // Auto-start the song when the user clicks Enter on the welcome screen.
-  // This runs after the Spotify embed is ready and autoStart is enabled.
+  // This runs once the Spotify embed is ready and autoStart is enabled.
   useEffect(() => {
-    if (autoStart && apiReady && !apiFailed) {
+    if (autoStart && apiReady && !apiFailed && !autoStartedRef.current) {
+      autoStartedRef.current = true;
       play(SOURCE_ID);
     }
-  }, [autoStart, apiReady, apiFailed]);
+  }, [autoStart, apiReady, apiFailed, play]);
 
   useEffect(
     () => () => {
@@ -127,7 +132,7 @@ export default function MusicPlayer({ autoStart = false }) {
     }
 
     // Resume whichever player was last active (for example the surprise
-    // player), otherwise start the player on this card from 00:39.
+    // player), otherwise start the player on this card from 05:20.
     const targetId = activeId && activeId !== SOURCE_ID ? activeId : SOURCE_ID;
     if (targetId === SOURCE_ID) {
       if (!apiReady) {

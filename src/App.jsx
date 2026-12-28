@@ -11,6 +11,7 @@ import BirthdaySurprise from "./components/BirthdaySurprise";
 import FinalSection from "./components/FinalSection";
 import FloatingParticles from "./components/FloatingParticles";
 import { MusicPlaybackProvider } from "./music/MusicPlayback";
+import { preloadSpotifyIframeApi } from "./music/useSpotifyEmbed";
 import "./index.css";
 
 const SECTIONS = [
@@ -141,6 +142,12 @@ export default function App() {
   const [autoStartMusic, setAutoStartMusic] = useState(false);
   const viewRef = useRef(view);
   viewRef.current = view;
+
+  // Warm up the Spotify iFrame API while the welcome screen is visible so
+  // playback can begin promptly when the user clicks Enter.
+  useEffect(() => {
+    preloadSpotifyIframeApi().catch(() => {});
+  }, []);
 
   const handleScrolled = useCallback(() => setPendingSection(null), []);
   const handleActiveSection = useCallback((id) => {

@@ -58,8 +58,16 @@ function loadSpotifyIframeApi() {
 }
 
 /**
+ * Starts loading the Spotify iFrame API early (for example while the welcome
+ * screen is visible) so the embed becomes ready as soon as the site is entered.
+ */
+export function preloadSpotifyIframeApi() {
+  return loadSpotifyIframeApi();
+}
+
+/**
  * Mounts an official Spotify embed inside the returned container ref.
- * `startAt` is forwarded to the embed so playback begins at that second.
+ * `startAt` is forwarded to the embed as its initial timestamp.
  * Status is "loading" | "ready" | "failed".
  */
 export function useSpotifyEmbed({
@@ -118,12 +126,12 @@ export function useSpotifyEmbed({
             controller = ctrl;
             window.clearTimeout(timeoutId);
 
-            // The Spotify API creates its iframe with loading="lazy". This
-            // player sits below the fold, so lazy loading delays the "ready"
-            // event until the user scrolls down. Switch it to eager so the
-            // embed loads (and can auto-start) right away.
+            // The Spotify API creates its iframe with loading="lazy". These
+            // players sit below the fold, so lazy loading would delay the
+            // "ready" event until the user scrolls down. Switch to eager so
+            // the embed loads (and can auto-start) right away.
             const iframe = container.querySelector("iframe");
-            if (iframe) iframe.loading = "eager";
+            if (iframe) iframe.setAttribute("loading", "eager");
 
             ctrl.addListener("ready", () => {
               if (cancelled) return;

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Gift, Cake, Star } from "lucide-react";
 import { MESSAGES } from "../data/messages";
-import { MUSIC_START_SECONDS, useMusicPlayback } from "../music/useMusicPlayback";
+import { useMusicPlayback } from "../music/useMusicPlayback";
 import { useSpotifyEmbed } from "../music/useSpotifyEmbed";
 
 const CONFETTI_COLORS = [
@@ -18,14 +18,15 @@ const SPOTIFY_TRACK_URL = MESSAGES.music.spotifyUrl;
 const SPOTIFY_TRACK_ID =
   SPOTIFY_TRACK_URL.split("/track/")[1]?.split(/[?/]/)[0] || "";
 const SPOTIFY_TRACK_URI = `spotify:track:${SPOTIFY_TRACK_ID}`;
-// Fallback embed for the full track starting at 00:39, used only when the
-// Spotify iFrame API cannot load.
-const SPOTIFY_EMBED_URL = `https://open.spotify.com/embed/track/${SPOTIFY_TRACK_ID}?t=${MUSIC_START_SECONDS}`;
+// Fallback embed used only when the Spotify iFrame API cannot load. It has no
+// `t` parameter, so short anonymous previews start from the beginning.
+const SPOTIFY_EMBED_URL = `https://open.spotify.com/embed/track/${SPOTIFY_TRACK_ID}`;
 const SOURCE_ID = "surprise";
 
 /**
- * Official Spotify player revealed with the surprise. Playback starts at 00:39
- * as soon as the player is ready and continues to the end of the song.
+ * Official Spotify player revealed with the surprise. Playback starts at 05:20
+ * (or at 00:00 for Spotify's short anonymous preview) as soon as the player is
+ * ready and continues to the end of the song.
  */
 function SurprisePlayer() {
   const { registerSource, handlePlaybackUpdate, play } = useMusicPlayback();
@@ -57,7 +58,6 @@ function SurprisePlayer() {
 
   const { containerRef, status } = useSpotifyEmbed({
     uri: SPOTIFY_TRACK_URI,
-    startAt: MUSIC_START_SECONDS,
     width: "100%",
     height: 352,
     onReady: handleReady,
