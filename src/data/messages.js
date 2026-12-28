@@ -63,15 +63,13 @@ export const MESSAGES = {
     closeButton: "Close Letter",
   },
 
-  music: {
-    label: "Music",
-    title: "Birthday Melody",
-    trackTitle: "Dosti Yaari",
-    trackArtist: "Rohit Raut & Manish Rajgire",
-    note: "Press play and let the celebration play on.",
-    openButton: "Open on Spotify",
-    spotifyUrl:
-      "https://open.spotify.com/track/7kg9JNPEeJPQCgorFzOItC",
+  video: {
+    youtubeId: "GjmDivkd4L8",
+    youtubeUrl: "https://youtube.com/shorts/GjmDivkd4L8",
+    label: "Special Video",
+    title: "A Shayari for You",
+    subtitle: "A heartfelt shayari for a friend like you.",
+    iframeTitle: "Mitra — Deep Emotional Marathi Shayari (YouTube Shorts)",
   },
 
   surprise: {

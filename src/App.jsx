@@ -6,12 +6,11 @@ import HeroSection from "./components/HeroSection";
 import PhotoSlideshow from "./components/PhotoSlideshow";
 import MemoriesGallery from "./components/MemoriesGallery";
 import SpecialMessage from "./components/SpecialMessage";
-import MusicPlayer from "./components/MusicPlayer";
+import VideoPlayer from "./components/VideoPlayer";
 import BirthdaySurprise from "./components/BirthdaySurprise";
 import FinalSection from "./components/FinalSection";
 import FloatingParticles from "./components/FloatingParticles";
-import { MusicPlaybackProvider } from "./music/MusicPlayback";
-import { preloadSpotifyIframeApi } from "./music/useSpotifyEmbed";
+import { preloadYouTubeIframeApi } from "./video/useYouTubeEmbed";
 import "./index.css";
 
 const SECTIONS = [
@@ -19,7 +18,7 @@ const SECTIONS = [
   { id: "slideshow", label: "Slideshow" },
   { id: "gallery", label: "Gallery" },
   { id: "message", label: "Message" },
-  { id: "music", label: "Music" },
+  { id: "video", label: "Video" },
   { id: "surprise", label: "Surprise" },
   { id: "final", label: "Finale" },
 ];
@@ -139,14 +138,14 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
   const [pendingSection, setPendingSection] = useState(null);
-  const [autoStartMusic, setAutoStartMusic] = useState(false);
+  const [autoStartVideo, setAutoStartVideo] = useState(false);
   const viewRef = useRef(view);
   viewRef.current = view;
 
-  // Warm up the Spotify iFrame API while the welcome screen is visible so
-  // playback can begin promptly when the user clicks Enter.
+  // Warm up the YouTube IFrame API while the welcome screen is visible so the
+  // video can start playing promptly when the user clicks Enter.
   useEffect(() => {
-    preloadSpotifyIframeApi().catch(() => {});
+    preloadYouTubeIframeApi();
   }, []);
 
   const handleScrolled = useCallback(() => setPendingSection(null), []);
@@ -164,10 +163,11 @@ export default function App() {
   }, [menuOpen]);
 
   const enterExperience = () => {
+    // Start the special YouTube video automatically after Enter is clicked.
+    setAutoStartVideo(true);
     setMenuOpen(false);
     setActiveSection("hero");
     setPendingSection(null);
-    setAutoStartMusic(true);
     setView("home");
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -242,27 +242,25 @@ export default function App() {
               transition={{ duration: 0.6 }}
               className="home-wrapper"
             >
-              <MusicPlaybackProvider>
-                <ViewEffects
-                  pendingSection={pendingSection}
-                  onScrolled={handleScrolled}
-                  onActiveSection={handleActiveSection}
-                />
+              <ViewEffects
+                pendingSection={pendingSection}
+                onScrolled={handleScrolled}
+                onActiveSection={handleActiveSection}
+              />
 
-                <SiteNav
-                  menuOpen={menuOpen}
-                  onToggleMenu={() => setMenuOpen((open) => !open)}
-                  onNavClick={handleHomeNav}
-                  activeSection={activeSection}
-                />
+              <SiteNav
+                menuOpen={menuOpen}
+                onToggleMenu={() => setMenuOpen((open) => !open)}
+                onNavClick={handleHomeNav}
+                activeSection={activeSection}
+              />
 
-                <HeroSection onOpenFinale={goToFinale} />
-                <PhotoSlideshow />
-                <MemoriesGallery />
-                <SpecialMessage />
-                <MusicPlayer autoStart={autoStartMusic} />
-                <BirthdaySurprise />
-              </MusicPlaybackProvider>
+              <HeroSection onOpenFinale={goToFinale} />
+              <PhotoSlideshow />
+              <MemoriesGallery />
+              <SpecialMessage />
+              <VideoPlayer autoStart={autoStartVideo} />
+              <BirthdaySurprise />
             </motion.section>
           )}
 

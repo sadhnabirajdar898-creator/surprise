@@ -1,10 +1,8 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Gift, Cake, Star } from "lucide-react";
 import { MESSAGES } from "../data/messages";
-import { useMusicPlayback } from "../music/useMusicPlayback";
-import { useSpotifyEmbed } from "../music/useSpotifyEmbed";
 
 const CONFETTI_COLORS = [
   "#d4af37",
@@ -13,85 +11,6 @@ const CONFETTI_COLORS = [
   "#5c0a1e",
   "#e8cf8a",
 ];
-
-const SPOTIFY_TRACK_URL = MESSAGES.music.spotifyUrl;
-const SPOTIFY_TRACK_ID =
-  SPOTIFY_TRACK_URL.split("/track/")[1]?.split(/[?/]/)[0] || "";
-const SPOTIFY_TRACK_URI = `spotify:track:${SPOTIFY_TRACK_ID}`;
-// Fallback embed used only when the Spotify iFrame API cannot load. It has no
-// `t` parameter, so short anonymous previews start from the beginning.
-const SPOTIFY_EMBED_URL = `https://open.spotify.com/embed/track/${SPOTIFY_TRACK_ID}`;
-const SOURCE_ID = "surprise";
-
-/**
- * Official Spotify player revealed with the surprise. Playback starts at 05:20
- * (or at 00:00 for Spotify's short anonymous preview) as soon as the player is
- * ready and continues to the end of the song.
- */
-function SurprisePlayer() {
-  const { registerSource, handlePlaybackUpdate, play } = useMusicPlayback();
-  const unregisterRef = useRef(null);
-  const autoPlayRef = useRef(true);
-
-  const handleReady = useCallback(
-    (controller) => {
-      unregisterRef.current?.();
-      unregisterRef.current = registerSource(SOURCE_ID, controller);
-
-      if (autoPlayRef.current) {
-        autoPlayRef.current = false;
-        play(SOURCE_ID);
-      }
-    },
-    [play, registerSource]
-  );
-
-  const handleSourceUpdate = useCallback(
-    (data) => handlePlaybackUpdate(SOURCE_ID, data),
-    [handlePlaybackUpdate]
-  );
-
-  const handleSourceError = useCallback(
-    () => handlePlaybackUpdate(SOURCE_ID, { isPaused: true }),
-    [handlePlaybackUpdate]
-  );
-
-  const { containerRef, status } = useSpotifyEmbed({
-    uri: SPOTIFY_TRACK_URI,
-    width: "100%",
-    height: 352,
-    onReady: handleReady,
-    onPlaybackUpdate: handleSourceUpdate,
-    onError: handleSourceError,
-  });
-
-  useEffect(
-    () => () => {
-      unregisterRef.current?.();
-      unregisterRef.current = null;
-    },
-    []
-  );
-
-  return (
-    <div className="surprise-player-frame">
-      {status === "failed" ? (
-        <iframe
-          className="surprise-spotify-embed"
-          src={SPOTIFY_EMBED_URL}
-          width="100%"
-          height="352"
-          style={{ border: 0 }}
-          allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          title="Spotify track player — Dosti Yaari"
-          aria-label="Spotify player for the full song Dosti Yaari"
-        />
-      ) : (
-        <div ref={containerRef} className="surprise-spotify-embed" />
-      )}
-    </div>
-  );
-}
 
 /**
  * Small dependency-free confetti burst using animated DOM particles.
@@ -169,49 +88,11 @@ function Confetti() {
 export default function BirthdaySurprise() {
   const [isOpened, setIsOpened] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
-  const playerRef = useRef(null);
 
   const handleOpen = () => {
     setIsOpened(true);
     setShowConfetti(true);
   };
-
-  // Bring the Spotify player into view once the surprise opens so it is
-  // visible right away on both mobile and desktop, keeping it clear of the
-  // fixed navigation bar and the floating mini player.
-  useEffect(() => {
-    if (!isOpened) return undefined;
-
-    const timer = window.setTimeout(() => {
-      const player = playerRef.current;
-      if (!player) return;
-
-      const rect = player.getBoundingClientRect();
-      const viewportHeight =
-        window.innerHeight || document.documentElement.clientHeight;
-      const safeTop = 88;
-      const safeBottom = viewportHeight - 96;
-
-      let delta = 0;
-      if (rect.bottom > safeBottom) {
-        delta = rect.bottom - safeBottom;
-      } else if (rect.top < safeTop) {
-        delta = rect.top - safeTop;
-      }
-
-      if (delta !== 0) {
-        const prefersReducedMotion =
-          typeof window.matchMedia === "function" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollBy({
-          top: delta,
-          behavior: "auto",
-        });
-      }
-    }, 480);
-
-    return () => window.clearTimeout(timer);
-  }, [isOpened]);
 
   return (
     <section className="surprise-section reveal" id="surprise">
@@ -287,15 +168,6 @@ export default function BirthdaySurprise() {
                   <Cake size={20} aria-hidden="true" />
                 </div>
               </div>
-              <motion.div
-                ref={playerRef}
-                className="surprise-player"
-                initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.65, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
-              >
-                <SurprisePlayer />
-              </motion.div>
               {showConfetti && <Confetti />}
             </>
           )}

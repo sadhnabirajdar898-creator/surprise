@@ -2444,9 +2444,9 @@ section[id] {
 }
 
 /* ==========================================================================
-   Music Player — Spotify
+   Special Video — YouTube Shorts (9:16)
    ========================================================================== */
-.music-section {
+.video-section {
   position: relative;
   padding: 6.5rem 0 7.5rem;
   overflow: hidden;
@@ -2456,322 +2456,110 @@ section[id] {
     linear-gradient(155deg, #2b0612 0%, #4a0818 55%, #23050e 100%);
 }
 
-.music-section::before {
+.video-section::before,
+.video-section::after {
   content: "";
   position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.video-section::before {
   top: -140px;
   right: -120px;
   width: 380px;
   height: 380px;
-  border-radius: 50%;
   border: 1px solid rgba(232, 207, 138, 0.14);
-  box-shadow: 0 0 0 34px rgba(232, 207, 138, 0.035), 0 0 0 72px rgba(232, 207, 138, 0.025);
+  box-shadow: 0 0 0 34px rgba(232, 207, 138, 0.035),
+    0 0 0 72px rgba(232, 207, 138, 0.025);
+}
+
+.video-section::after {
+  bottom: -170px;
+  left: -130px;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(232, 207, 138, 0.12);
+  box-shadow: 0 0 0 30px rgba(232, 207, 138, 0.03),
+    0 0 0 64px rgba(232, 207, 138, 0.02);
+}
+
+.video-card {
+  position: relative;
+  width: min(100%, 364px);
+  margin: 0 auto;
+  padding: 0.7rem;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(232, 207, 138, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 40px 84px -34px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.video-card::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  z-index: -1;
+  border-radius: 46px;
+  background: radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.26), transparent 68%);
+  filter: blur(18px);
   pointer-events: none;
 }
 
-.player-card {
+/* Responsive vertical player — always 9:16, whatever the screen size */
+.video-frame {
   position: relative;
-  max-width: 620px;
-  margin: 0 auto;
-  padding: 1.9rem 1.75rem 1.6rem;
-  border-radius: 28px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(232, 207, 138, 0.25);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 36px 80px -34px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.player-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  text-align: left;
-}
-
-.player-disc {
-  width: 58px;
-  height: 58px;
-  padding: 4px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: conic-gradient(from 20deg, #f6e3a1, #d4af37, #7c1430, #d4af37, #f6e3a1);
-  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.7);
-}
-
-.player-disc.is-spinning {
-  animation: spin 7s linear infinite;
-}
-
-.player-icon-wrap {
   width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 35% 30%, #8a1b3a, #3d0714 72%);
-  color: var(--gold-champagne-soft);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.player-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.player-track {
-  font-family: var(--font-display);
-  font-size: 1.28rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #fff8ea;
-  margin-bottom: 0.16rem;
-}
-
-.player-artist {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold-champagne-soft);
-  opacity: 0.86;
-}
-
-.player-toggle {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  border: 1px solid rgba(232, 207, 138, 0.55);
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff8ea;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background 0.35s ease, color 0.35s ease, transform 0.35s var(--ease-out),
-    border-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.player-toggle:hover {
-  transform: scale(1.06);
-  background: var(--gold-gradient);
-  border-color: transparent;
-  color: #3a0a16;
-}
-
-.player-toggle.playing {
-  background: var(--gold-gradient);
-  border-color: transparent;
-  color: #3a0a16;
-  box-shadow: 0 10px 24px -8px rgba(212, 175, 55, 0.55);
-}
-
-.player-toggle.playing:hover {
-  color: #3a0a16;
-  filter: brightness(1.06);
-}
-
-.player-embed-wrap {
-  position: relative;
-  min-height: 232px;
-  margin-bottom: 1rem;
-  border-radius: 18px;
+  aspect-ratio: 9 / 16;
+  border-radius: 24px;
   overflow: hidden;
-  background: #121212;
+  background: radial-gradient(circle at 50% 35%, #3d0714 0%, #12030a 72%);
   border: 1px solid rgba(232, 207, 138, 0.18);
-  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
 }
 
-.spotify-api-embed {
-  width: 100%;
-  min-height: 232px;
-  font-size: 0;
-  line-height: 0;
+.video-player-mount {
+  position: absolute;
+  inset: 0;
 }
 
-.spotify-api-embed iframe,
-.spotify-embed {
+.video-player-mount iframe,
+.video-iframe {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100% !important;
-  height: 232px !important;
+  height: 100% !important;
   border: 0;
-  border-radius: 16px;
 }
 
-.player-embed-loading {
+.video-loading {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  background: #121212;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 0.82rem;
+  gap: 0.85rem;
+  background: radial-gradient(circle at 50% 35%, #3d0714 0%, #12030a 72%);
+  color: var(--gold-champagne-soft);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   pointer-events: none;
 }
 
-.spin {
-  animation: spin 1s linear infinite;
-}
-
-.player-status {
-  margin-bottom: 1.05rem;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: rgba(255, 246, 230, 0.62);
-}
-
-.player-open-spotify {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 1.15rem;
-  border-radius: 999px;
-  border: 1px solid rgba(232, 207, 138, 0.38);
-  color: var(--gold-champagne-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-decoration: none;
-  transition: var(--transition-smooth);
-}
-
-.player-open-spotify:hover {
-  background: rgba(212, 175, 55, 0.14);
-  border-color: var(--gold-champagne);
-  color: #fff8ea;
-  transform: translateY(-2px);
-}
-
-/* Floating mini player (rendered in a portal) */
-.music-float {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 900;
-}
-
-.music-float-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.48rem 0.7rem 0.48rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid rgba(232, 207, 138, 0.5);
-  background: rgba(30, 5, 13, 0.93);
-  color: #fff8ea;
-  cursor: pointer;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 18px 40px -14px rgba(20, 4, 10, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.35s var(--ease-out), border-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.music-float-btn:hover {
-  transform: translateY(-3px);
-  border-color: var(--gold-champagne);
-  box-shadow: 0 22px 44px -14px rgba(20, 4, 10, 0.72);
-}
-
-.music-float-disc {
-  width: 40px;
-  height: 40px;
+.video-loading-ring {
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  color: #3a0a16;
-  background: conic-gradient(from 30deg, #f6e3a1, #d4af37, #f4c2c2, #d4af37, #f6e3a1);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
-}
-
-.music-float-btn.is-playing .music-float-disc {
-  animation: spin 5s linear infinite;
-}
-
-.music-float-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.25;
-}
-
-.music-float-label {
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold-champagne-soft);
-}
-
-.music-float-track {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #fff8ea;
-  white-space: nowrap;
-}
-
-.music-float-eq {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  width: 16px;
-  height: 16px;
-}
-
-.music-float-eq i {
-  display: block;
-  width: 2.5px;
-  border-radius: 2px;
-  background: var(--gold-champagne-soft);
-  transform-origin: bottom;
-  animation: eqBounce 0.9s ease-in-out infinite;
-}
-
-.music-float-eq i:nth-child(1) {
-  height: 70%;
-  animation-delay: 0s;
-}
-
-.music-float-eq i:nth-child(2) {
-  height: 100%;
-  animation-delay: -0.25s;
-}
-
-.music-float-eq i:nth-child(3) {
-  height: 60%;
-  animation-delay: -0.5s;
-}
-
-.music-float-eq i:nth-child(4) {
-  height: 85%;
-  animation-delay: -0.12s;
-}
-
-@keyframes eqBounce {
-  0%,
-  100% {
-    transform: scaleY(0.35);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.music-float-action {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff8ea;
+  border: 2px solid rgba(232, 207, 138, 0.22);
+  border-top-color: var(--gold-champagne);
+  animation: spin 0.9s linear infinite;
 }
 
 /* ==========================================================================
@@ -3132,40 +2920,6 @@ section[id] {
   color: var(--gold-deep);
 }
 
-/* Official Spotify player revealed when the surprise is opened */
-.surprise-player {
-  width: 100%;
-  max-width: 620px;
-  margin: 0 auto;
-  padding: 0.9rem;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(212, 175, 55, 0.42);
-  box-shadow: 0 30px 60px -32px rgba(60, 8, 22, 0.42),
-    0 12px 26px -18px rgba(212, 175, 55, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.surprise-player-frame {
-  position: relative;
-  width: 100%;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #121212;
-  box-shadow: 0 16px 34px -22px rgba(30, 5, 13, 0.55);
-}
-
-.surprise-spotify-embed,
-.surprise-spotify-embed iframe {
-  display: block;
-  width: 100% !important;
-  height: 352px !important;
-  border: 0;
-  border-radius: 18px;
-}
-
 /* ==========================================================================
    Finale
    ========================================================================== */
@@ -3448,7 +3202,7 @@ section[id] {
 
   .gallery-section,
   .message-section,
-  .music-section,
+  .video-section,
   .surprise-section,
   .slideshow-section {
     padding: 4.75rem 0 5rem;
@@ -3869,70 +3623,24 @@ section[id] {
     letter-spacing: 0.14em;
   }
 
-  /* Music */
-  .player-card {
-    padding: 1.35rem 1.1rem 1.3rem;
-    border-radius: 22px;
+  /* Video */
+  .video-section .section-header {
+    margin-bottom: 2rem;
   }
 
-  .player-header {
-    gap: 0.8rem;
-    margin-bottom: 1.15rem;
+  .video-card {
+    width: min(100%, 330px);
+    padding: 0.55rem;
+    border-radius: 27px;
   }
 
-  .player-disc {
-    width: 50px;
-    height: 50px;
+  .video-card::before {
+    inset: -12px;
+    border-radius: 36px;
   }
 
-  .player-track {
-    font-size: 1.1rem;
-  }
-
-  .player-artist {
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-  }
-
-  .player-toggle {
-    width: 42px;
-    height: 42px;
-  }
-
-  .player-status {
-    font-size: 0.76rem;
-  }
-
-  .music-float {
-    right: 0.75rem;
-    bottom: 0.75rem;
-  }
-
-  .music-float-btn {
-    gap: 0.55rem;
-    padding: 0.4rem 0.55rem 0.4rem 0.4rem;
-  }
-
-  .music-float-disc {
-    width: 36px;
-    height: 36px;
-  }
-
-  .music-float-label {
-    font-size: 0.52rem;
-  }
-
-  .music-float-track {
-    font-size: 0.74rem;
-  }
-
-  .music-float-eq {
-    display: none;
-  }
-
-  .music-float-action {
-    width: 28px;
-    height: 28px;
+  .video-frame {
+    border-radius: 21px;
   }
 
   /* Surprise */
@@ -3986,17 +3694,6 @@ section[id] {
     bottom: -3.2rem;
     padding: 0.45rem 0.95rem;
     font-size: 0.66rem;
-  }
-
-  .surprise-player {
-    padding: 0.65rem;
-    border-radius: 22px;
-  }
-
-  .surprise-player-frame,
-  .surprise-spotify-embed,
-  .surprise-spotify-embed iframe {
-    border-radius: 16px;
   }
 
   /* Finale */
@@ -4199,18 +3896,16 @@ section[id] {
   }
 }
 
-/* On narrow phones the compact Spotify layout gets cramped, so let both
-   players use the taller stacked layout that fits small widths cleanly. */
+/* Keep the vertical player comfortably sized on narrow phones */
 @media (max-width: 480px) {
-  .player-embed-wrap,
-  .spotify-api-embed {
-    min-height: 352px;
+  .video-card {
+    width: min(100%, 312px);
+    padding: 0.5rem;
+    border-radius: 25px;
   }
 
-  .spotify-api-embed iframe,
-  .player-embed-wrap iframe,
-  .spotify-embed {
-    height: 352px !important;
+  .video-frame {
+    border-radius: 19px;
   }
 }
 
@@ -4224,25 +3919,8 @@ section[id] {
     display: none;
   }
 
-  .music-float-track {
-    max-width: 72px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   .welcome-title-name {
     font-size: 2.55rem;
-  }
-
-  .surprise-player {
-    padding: 0.5rem;
-    border-radius: 20px;
-  }
-
-  .surprise-player-frame,
-  .surprise-spotify-embed,
-  .surprise-spotify-embed iframe {
-    border-radius: 14px;
   }
 }
 
